@@ -10,15 +10,20 @@ struct Cli {
     root: PathBuf,
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> MainResult {
     let cli = Cli::parse();
     println!("Args: {:?}", cli);
-    let cont = Container {
-        root: cli.root,
-        cmdline: vec!["".to_string()],
-    };
+    let cont = Container::new("test".into(), "/".into());
+
+    dbg!(cgroup::Limits::new().cpupercent(101).memory(0));
+
     chroot(&cont.root)?;
-    cgroup::test();
     //	cgroup::v1::v1();
+    Ok(())
+}
+
+pub fn chroot(root: &Path) -> MainResult {
+    fs::chroot(root)?;
+    env::set_current_dir("/")?;
     Ok(())
 }

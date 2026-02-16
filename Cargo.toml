@@ -2,7 +2,13 @@
 name = "kane"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
+categories = ["virtualization", "command-line-utilities"]
+keywords = ["container", "cli", "lightweight"]
+readme = "README.md"
+repository = "https://codeberg.org/BarryLhm/kane/"
 
 [dependencies]
 clap = { version = "4.5.58", features = ["derive"] }
+expect_macro = "0.2.1"
 nix = { version = "0.31.1", features = ["mount"] }

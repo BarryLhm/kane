@@ -1,16 +1,9 @@
 use super::*;
 
-use nix::Result as NixResult;
 use nix::mount::{MntFlags, MsFlags, mount, umount2};
 
-pub enum MountResult {
-    Already,
-    Done(NixResult<()>),
-}
-use MountResult::{Already, Done};
-
 #[derive(Debug)]
-struct MountEntry {
+pub struct MountEntry {
     source: Option<PathBuf>,
     target: PathBuf,
     fstype: Option<OsString>,
@@ -23,24 +16,22 @@ struct MountEntry {
 
 // Builder
 impl MountEntry {
-    // new
-    fn new(target: PathBuf) -> Self {
-        //let
-        //let flags_unmount:
+    pub fn new(target: PathBuf) -> Self {
         Self {
             source: None,
             target,
             fstype: None,
             flags_mount: MsFlags::empty(),
-            flags_unmount: MntFlags::empty(),
+            flags_unmount: MntFlags::MNT_DETACH,
             data: None,
             mounted: false,
             unmount_on_drop: true,
         }
     }
     pub fn new_bind(source: PathBuf, target: PathBuf) -> Self {
-        Self::new(target).source(source)
-        // FIXME
+        Self::new(target)
+            .source(source)
+            .add_mount_flags(MsFlags::MS_BIND)
     }
     // fields
     pub fn source(mut self, source: PathBuf) -> Self {
@@ -68,11 +59,19 @@ impl MountEntry {
         self.flags_unmount.insert(flags);
         self
     }
+    fn rm_mount_flags(mut self, flags: MsFlags) -> Self {
+        self.flags_mount.remove(flags);
+        self
+    }
+    fn rm_unmount_flags(mut self, flags: MntFlags) -> Self {
+        self.flags_unmount.remove(flags);
+        self
+    }
 }
 // Operations
 impl MountEntry {
-    pub fn mount(&mut self) -> NixResult<()> {
-        assert!(self.mounted, "Cannot mount twice!\n{:?}\n", self);
+    pub fn mount(&mut self) -> MainResult {
+        assert!(!self.mounted, "Cannot mount twice!\n{:?}\n", self);
         mount(
             self.source.as_deref(),
             &self.target,
@@ -83,9 +82,9 @@ impl MountEntry {
         self.mounted = true;
         Ok(())
     }
-    pub fn unmount(&mut self) -> NixResult<()> {
+    pub fn unmount(&mut self) -> MainResult {
         assert!(
-            !self.mounted,
+            self.mounted,
             "Cannot unmount when not mounted!\n{:?}\n",
             self
         );
@@ -97,10 +96,22 @@ impl MountEntry {
 
 impl Drop for MountEntry {
     fn drop(&mut self) {
-        if (!self.unmount_on_drop || !self.mounted) {
+        if !self.unmount_on_drop || !self.mounted {
             return;
         }
-        self.unmount();
-        //    .expect("Failed to cleanup mountpoint: {?:}", self);
+        expect!(self.unmount(), "Failed to cleanup mountpoint: {:?}", self);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn test_mount_entry() {
+        let mut entry = MountEntry::new("mnt".into())
+            .fstype("tmpfs".into())
+            .keep_mount(true);
+        entry.mount();
+        dbg!(entry);
     }
 }

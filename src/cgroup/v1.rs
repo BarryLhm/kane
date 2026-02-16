@@ -1,5 +1,8 @@
-pub fn v1() {
-    ()
-}
+/*use crate::*;
 
-//pub fn mount()
+use super::*;
+
+pub fn mount() {
+    let mnt = mount::MountEntry::new(CGROUP_ROOT.into()).fstype("cgroup".into());
+}
+*/
