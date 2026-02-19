@@ -1,6 +1,11 @@
+#![allow(unused)]
+
 use clap::Parser;
 
 use kane::*;
+
+mod include;
+use include::*;
 
 #[derive(Debug, Parser)]
 #[command(version)]
@@ -8,6 +13,7 @@ struct Cli {
     /// Container root
     #[arg(default_value_os_t = PathBuf::from("/"))]
     root: PathBuf,
+    cmdline: Vec<OsString>,
 }
 
 fn main() -> MainResult {
@@ -15,10 +21,10 @@ fn main() -> MainResult {
     println!("Args: {:?}", cli);
     let cont = Container::new("test".into(), "/".into());
 
-    dbg!(cgroup::Limits::new().cpupercent(101).memory(0));
-
-    chroot(&cont.root)?;
+    dbg!(cgroup::Limits::default().cpupercent(101).memory(0));
+    //chroot(&cont.root)?;
     //	cgroup::v1::v1();
+
     Ok(())
 }
 

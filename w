@@ -20,7 +20,7 @@ stat)	git diff --cached --stat
 disable-coredump) :
 	sudo sysctl kernel.core_pattern='|/bin/false'
 	;;
-doc)	cargo doc
+doc)	cargo doc --no-deps
 	xdg-open "http://localhost:${1-8080}/target/doc/kane"
 	busybox httpd -f -p "${1-8080}"
 	;;
