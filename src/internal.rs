@@ -5,7 +5,9 @@ pub use std::io::Error as IoError;
 pub use std::os::unix::fs;
 pub use std::path::{Path, PathBuf};
 
+pub use color_print::{ceprintln, cprintln};
 pub use expect_macro::expect;
+pub use macro_pub::macro_pub;
 
 pub use crate::container::Container;
 
@@ -22,4 +24,16 @@ impl Percent {
     pub fn get(&self) -> u8 {
         self.0
     }
+}
+
+#[macro_pub(crate)]
+macro_rules! FIXME {
+    ( $x: expr ) => {
+        ceprintln!(
+            "<r!,s>FIXME!!</>[{}:{}] <y!,s>{}</>\n",
+            file!(),
+            line!(),
+            $x,
+        );
+    };
 }

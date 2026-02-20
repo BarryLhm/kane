@@ -40,7 +40,8 @@ impl Limits {
 
 impl Cgroup {
     //pub fn detect_on_demand(&mut self, limits: Limits) -> Result {}
-    /*pub fn apply(&self, limits: Limits) -> Result {
-    for
-    }*/
+    pub fn apply(&self, limits: Limits) -> MainResult {
+        FIXME!("cgroup");
+        Ok(())
+    }
 }
