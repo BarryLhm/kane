@@ -9,8 +9,7 @@ pub use color_print::{ceprintln, cprintln};
 pub use expect_macro::expect;
 pub use macro_pub::macro_pub;
 
-pub use crate::container::Container;
-
+pub type NoneResult = Result<(), ()>;
 pub type StdResult<T> = Result<T, Box<dyn Error>>;
 pub type MainResult = StdResult<()>;
 

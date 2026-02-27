@@ -15,7 +15,7 @@ pub struct Limits {
     cpupercent: LimitValue<Percent>,
 }
 
-#[derive(Default)]
+#[derive(Debug, Default)]
 pub struct Cgroup {
     memory: Controller,
     cpu: Controller,

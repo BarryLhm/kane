@@ -9,7 +9,7 @@ pub enum LimitValue<T> {
 }
 pub use LimitValue::*;
 
-#[derive(Default)]
+#[derive(Debug, Default)]
 pub enum Controller {
     V1(v1::Controller),
     V2(v2::Controller),

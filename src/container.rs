@@ -1,12 +1,14 @@
 use crate::*;
 
+#[derive(Debug)]
 pub struct Container {
     name: String,
     root: PathBuf,
     pub exec: PathBuf,
     pub cmdline: Vec<OsString>,
-    pub(crate) limits: cgroup::Limits,
-    pub(crate) cgroup: cgroup::Cgroup,
+    pub limits: cgroup::Limits,
+    pub cgroup: cgroup::Cgroup,
+    pub seccomp_rules: seccomp::SeccompRules,
 }
 
 impl Container {
@@ -18,6 +20,7 @@ impl Container {
             cmdline: ["sh", "-l"].iter().map(OsString::from).collect(),
             limits: cgroup::Limits::default(),
             cgroup: cgroup::Cgroup::default(),
+            seccomp_rules: seccomp::SeccompRules::default(),
         }
     }
 }

@@ -1,12 +1,15 @@
 use crate::*;
 
+#[derive(Debug)]
 pub enum Controller {
     Memory(Memory),
     CpuPercent(CpuPercent),
 }
 
+#[derive(Debug)]
 pub struct Memory {}
 
+#[derive(Debug)]
 pub struct CpuPercent {}
 
 /*
