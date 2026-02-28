@@ -22,4 +22,4 @@ color-print = "0.3.7"
 expect_macro = "0.2.1"
 libseccomp = "0.4.0"
 macro_pub = "0.1.0"
-nix = { version = "0.31.1", features = ["mount"] }
+nix = { version = "0.31.1", features = ["mount", "process"] }

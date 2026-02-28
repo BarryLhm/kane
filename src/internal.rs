@@ -1,8 +1,9 @@
 pub use std::env;
 pub use std::error::Error;
-pub use std::ffi::OsString;
+pub use std::ffi::{CStr, CString, OsString};
+pub use std::fs;
+pub use std::fs::File;
 pub use std::io::Error as IoError;
-pub use std::os::unix::fs;
 pub use std::path::{Path, PathBuf};
 
 pub use color_print::{ceprintln, cprintln};

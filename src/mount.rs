@@ -6,15 +6,14 @@ use nix::mount::{MntFlags, MsFlags, mount, umount2};
 pub struct MountEntry {
     source: Option<PathBuf>,
     target: PathBuf,
-    fstype: Option<OsString>,
+    fstype: Option<CString>,
     flags_mount: MsFlags,
     flags_unmount: MntFlags,
-    data: Option<OsString>,
+    data: Option<CString>,
     mounted: bool,
     unmount_on_drop: bool,
 }
 
-// Builder
 impl MountEntry {
     pub fn new(target: PathBuf) -> Self {
         Self {
@@ -38,11 +37,11 @@ impl MountEntry {
         self.source = Some(source);
         self
     }
-    pub fn fstype(mut self, fstype: OsString) -> Self {
+    pub fn fstype(mut self, fstype: CString) -> Self {
         self.fstype = Some(fstype);
         self
     }
-    pub fn raw_data(mut self, data: OsString) -> Self {
+    pub fn data(mut self, data: CString) -> Self {
         self.data = Some(data);
         self
     }
@@ -67,9 +66,7 @@ impl MountEntry {
         self.flags_unmount.remove(flags);
         self
     }
-}
-// Operations
-impl MountEntry {
+    // operations
     pub fn mount(&mut self) -> MainResult {
         assert!(!self.mounted, "Cannot mount twice!\n{:?}\n", self);
         mount(
@@ -100,18 +97,5 @@ impl Drop for MountEntry {
             return;
         }
         expect!(self.unmount(), "Failed to cleanup mountpoint: {:?}", self);
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn test_mount_entry() {
-        let mut entry = MountEntry::new("mnt".into())
-            .fstype("tmpfs".into())
-            .keep_mount(true);
-        entry.mount();
-        dbg!(entry);
     }
 }

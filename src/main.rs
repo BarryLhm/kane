@@ -21,18 +21,13 @@ struct Cli {
 fn main() -> MainResult {
     let cli = Cli::parse();
     println!("Args: {:?}", cli);
-    let mut cont = Container::new("test".into(), "/".into());
+    let mut cont = Container::new("test".into(), &cli.root);
 
     cont.seccomp_rules
-        .add("read", seccomp::ScmpAction::KillProcess);
+        .add("mount", seccomp::ScmpAction::KillProcess);
 
-    dbg!(cont);
-    FIXME!("114514");
-    Ok(())
-}
-
-pub fn chroot(root: &Path) -> MainResult {
-    fs::chroot(root)?;
-    env::set_current_dir("/")?;
+    dbg!(&cont);
+    FIXME!("Eliminate unnecessary pubs!!");
+    cont.run()?;
     Ok(())
 }
