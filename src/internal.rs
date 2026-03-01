@@ -14,26 +14,10 @@ pub type NoneResult = Result<(), ()>;
 pub type StdResult<T> = Result<T, Box<dyn Error>>;
 pub type MainResult = StdResult<()>;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub struct Percent(u8);
-impl Percent {
-    pub fn new(value: u8) -> Self {
-        assert!(value <= 100, "Too big value for percentage: {}\n", value);
-        Self(value)
-    }
-    pub fn get(&self) -> u8 {
-        self.0
-    }
-}
+pub mod fixme;
+pub mod percent;
+pub mod posix_env_iter;
 
-#[macro_pub(crate)]
-macro_rules! FIXME {
-    ( $x: expr ) => {
-        ceprintln!(
-            "<r!,s>FIXME!!</>[{}:{}] <y!,s>{}</>\n",
-            file!(),
-            line!(),
-            $x,
-        );
-    };
-}
+pub use fixme::FIXME;
+pub use percent::Percent;
+pub use posix_env_iter::PosixEnvIter;

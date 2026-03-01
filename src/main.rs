@@ -26,6 +26,8 @@ fn main() -> MainResult {
     cont.seccomp_rules
         .add("mount", seccomp::ScmpAction::KillProcess);
 
+    cont.env.add(CString::new("a")?, CString::new("a")?);
+
     dbg!(&cont);
     FIXME!("Eliminate unnecessary pubs!!");
     cont.run()?;
