@@ -77,19 +77,18 @@ impl Container {
                             .flat_map(|(k, v)| [k.as_c_str(), v.as_c_str()].into_iter())
                             .collect();
             */
-            let env: Vec<CString> = vec![];
             self.seccomp_rules.apply();
             chroot(&self.root)?;
             env::set_current_dir("/")?;
-            fexecve(
+            /*            fexecve(
                 expect!(
                     File::open(&self.exec),
                     "Failed to open executable {}\n",
                     self.exec.display()
                 ),
                 self.cmdline.as_ref(),
-                &env,
-            );
+                &self.env.to_exec_array(),
+            );*/
             Ok(())
         });
         FIXME!("Receive result");

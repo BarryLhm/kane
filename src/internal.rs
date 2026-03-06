@@ -1,3 +1,4 @@
+pub use std::collections::HashMap;
 pub use std::env;
 pub use std::error::Error;
 pub use std::ffi::{CStr, CString, OsString};
