@@ -7,7 +7,7 @@ dir="${dir%/*}"
 oper="${1-list}"
 shift
 
-set -x
+[ "${QUIET-}" ] || set -x
 
 cd "$dir/"
 case "$oper" in
@@ -15,7 +15,7 @@ list)	echo add stat disable-coredump
 	;;
 add)	git add .
 	;;
-stat)	git diff --cached --stat
+stat)	echo "Total lines: $(find src -name '*.rs' | xargs grep . | wc -l)"
 	;;
 disable-coredump) :
 	sudo sysctl kernel.core_pattern='|/bin/false'

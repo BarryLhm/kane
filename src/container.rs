@@ -53,6 +53,8 @@ impl Container {
                 waitpid(child, None);
             }
             Child => {
+                // UPDATEME deposit forked resources here!
+                std::mem::forget(proc_mount);
                 if let Err(e) = f() {
                     eprintln!("Child error: {e}");
                     std::process::exit(1)
@@ -65,10 +67,17 @@ impl Container {
         Ok(())
     }
     pub fn run(&mut self) -> MainResult {
+        // FIXME move outside
+        self.cgroup.detect_availability(&self.limits);
         self.spawn(|| -> MainResult {
-            self.seccomp_rules.apply();
+            self.cgroup.apply_limits(&self.limits);
             chroot(&self.root)?;
             env::set_current_dir("/")?;
+            assert!(
+                self.seccomp_rules.is_allowed("execve")?,
+                "who banned execve?"
+            );
+            self.seccomp_rules.apply();
             fexecve(
                 expect!(
                     File::open(&self.exec),

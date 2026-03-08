@@ -24,12 +24,16 @@ fn main() -> MainResult {
     let mut cont = Container::new("test".into(), &cli.root);
 
     cont.seccomp_rules
-        .add("mount", seccomp::ScmpAction::KillProcess);
-
+        .add("mount", seccomp::ScmpAction::KillProcess)?;
+    cont.seccomp_rules
+        .add("execve", seccomp::ScmpAction::KillProcess)?;
     cont.env.insert(CString::new("a")?, CString::new("a")?);
 
     dbg!(&cont);
     dbg!(cont.env.join_env());
+
+    let p = PathBuf::from("aaa\0bbb");
+    dbg!(p);
     FIXME!("Eliminate unnecessary pubs!!");
     cont.run()?;
     Ok(())
