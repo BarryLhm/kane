@@ -32,16 +32,11 @@ impl Container {
             exec: PathBuf::from("/bin/sh"),
             cmdline: ["sh", "-l"]
                 .iter()
-                .map(|x| CString::new(*x).unwrap())
+                .map(|&x| CString::new(x).unwrap())
                 .collect(),
-            /*           env: [("LD_PRELOAD", "")]
-                            .iter()
-                            .map(|(k, v)| (CString::new(*k).unwrap(), CString::new(*v).unwrap()))
-                            .collect(),
-            */
             env: environ::Environ::default(),
             mounts: vec![],
-            seccomp_rules: seccomp::SeccompRules::new(),
+            seccomp_rules: seccomp::SeccompRules::default(),
             limits: cgroup::Limits::default(),
             cgroup: cgroup::Cgroup::default(),
         }
@@ -71,24 +66,18 @@ impl Container {
     }
     pub fn run(&mut self) -> MainResult {
         self.spawn(|| -> MainResult {
-            /*      let env: Vec<_> = self
-                            .env
-                            .iter()
-                            .flat_map(|(k, v)| [k.as_c_str(), v.as_c_str()].into_iter())
-                            .collect();
-            */
             self.seccomp_rules.apply();
             chroot(&self.root)?;
             env::set_current_dir("/")?;
-            /*            fexecve(
+            fexecve(
                 expect!(
                     File::open(&self.exec),
                     "Failed to open executable {}\n",
                     self.exec.display()
                 ),
                 self.cmdline.as_ref(),
-                &self.env.to_exec_array(),
-            );*/
+                &self.env.join_env(),
+            );
             Ok(())
         });
         FIXME!("Receive result");

@@ -5,33 +5,36 @@ pub use libseccomp::{ScmpAction, ScmpArch, ScmpFilterContext, ScmpSyscall};
 #[derive(Debug)]
 pub struct SeccompRules {
     default_action: ScmpAction,
-    rules: Vec<(ScmpSyscall, ScmpAction)>,
+    rules: HashMap<ScmpSyscall, ScmpAction>,
 }
 
 impl SeccompRules {
-    pub fn new() -> Self {
+    pub fn new(default_action: ScmpAction) -> Self {
         Self {
-            default_action: ScmpAction::Allow,
-            rules: vec![],
+            default_action,
+            rules: HashMap::new(),
         }
     }
     pub fn add(&mut self, syscall: &str, action: ScmpAction) -> MainResult {
-        self.rules.push((ScmpSyscall::from_name(syscall)?, action));
+        self.rules.insert(ScmpSyscall::from_name(syscall)?, action);
         Ok(())
     }
-    /// dont use this!
-    pub fn remove(&mut self) -> NoneResult {
-        FIXME!("remove seccomp");
+    pub fn remove(&mut self, syscall: &str) -> MainResult {
+        self.rules.remove(&ScmpSyscall::from_name(syscall)?);
         Ok(())
     }
     pub fn apply(&self) -> MainResult {
-        FIXME!("improve error handling");
         let mut filter = ScmpFilterContext::new(self.default_action)?;
-        //	.add_arch(
-        for x in self.rules.iter() {
-            filter.add_rule(x.1, x.0)?;
+        for (&syscall, &action) in self.rules.iter() {
+            filter.add_rule(action, syscall)?;
         }
-        filter.load();
+        filter.load()?;
         Ok(())
+    }
+}
+
+impl Default for SeccompRules {
+    fn default() -> Self {
+        Self::new(ScmpAction::Allow)
     }
 }

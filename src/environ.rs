@@ -6,16 +6,19 @@ pub struct Environ {
 }
 
 impl Environ {
-    pub fn to_exec_array(&self) -> Vec<Vec<u8>> {
+    pub fn join_env(&self) -> Vec<CString> {
         self.env
             .iter()
             .map(|(k, v)| {
-                k.clone()
-                    .into_bytes()
-                    .into_iter()
-                    .chain(std::iter::once(b'='))
-                    .chain(v.clone().into_bytes())
-                    .collect()
+                let (k, v) = (k.as_bytes(), v.as_bytes());
+                // must be null ended!
+                let mut vec = Vec::with_capacity(k.len() + v.len() + 2);
+                vec.extend_from_slice(k);
+                vec.push(b'=');
+                vec.extend_from_slice(v);
+                // keep null!
+                vec.push(b'\0');
+                unsafe { CString::from_vec_with_nul_unchecked(vec) }
             })
             .collect()
     }
@@ -32,16 +35,23 @@ impl Environ {
         Self::check_key(key)?;
         Ok(self.env.get(key))
     }
-    pub fn set(&mut self, key: CString, value: CString) -> StdResult<&mut Self> {
-        Self::check_key(&key)?;
-        self.env.insert(key, value);
-        Ok(self)
-    }
     pub fn unset(&mut self, key: &CString) -> StdResult<&mut Self> {
         Self::check_key(key)?;
         self.env.remove(key);
         Ok(self)
     }
-    //pub fn xset(&mut self, key: CString) -> StdResult<Self>
-    //self.
+    pub fn insert(&mut self, key: CString, value: CString) -> StdResult<&mut Self> {
+        Self::check_key(&key)?;
+        self.env.insert(key, value);
+        Ok(self)
+    }
+    pub fn set(&mut self, key: &CString, value: CString) -> StdResult<&mut Self> {
+        Self::check_key(key)?;
+        if let Some(existing) = self.env.get_mut(key) {
+            *existing = value;
+        } else {
+            self.env.insert(key.to_owned(), value);
+        }
+        Ok(self)
+    }
 }
