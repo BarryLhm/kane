@@ -8,7 +8,8 @@ compile_error!("This crate only supports Linux kernel.");
 pub(crate) mod internal;
 pub(crate) use internal::*;
 
-// FIXME remove unused
+// FIXME remove unused pub
+pub mod caps;
 pub mod cgroup;
 pub mod container;
 pub mod environ;

@@ -28,7 +28,7 @@ impl SeccompRules {
     }
     pub fn apply(&self) -> MainResult {
         let mut filter = ScmpFilterContext::new(self.default_action)?;
-        for (&syscall, &action) in self.rules.iter() {
+        for (&syscall, &action) in &self.rules {
             filter.add_rule(action, syscall)?;
         }
         filter.load()?;
@@ -53,5 +53,11 @@ fn is_action_allowed(action: ScmpAction) -> bool {
     match action {
         Allow | Log | Trace(_) | Notify => true,
         _ => false,
+    }
+}
+
+impl SeccompRules {
+    pub fn no_mount(&mut self) -> MainResult {
+        Ok(())
     }
 }

@@ -2,6 +2,12 @@ use super::*;
 
 use nix::mount::{MntFlags, MsFlags, mount, umount2};
 
+// FIXME: maybe use mount tree instead
+#[derive(Debug, Default)]
+pub struct Mounts {
+    mounts: Vec<mount::MountEntry>,
+}
+
 #[derive(Debug)]
 pub struct MountEntry {
     source: Option<PathBuf>,
@@ -66,6 +72,13 @@ impl MountEntry {
         self.flags_unmount.remove(flags);
         self
     }
+    fn readonly(mut self, ro: bool) -> Self {
+        if (ro) {
+            self.add_mount_flags(MsFlags::MS_RDONLY)
+        } else {
+            self.rm_mount_flags(MsFlags::MS_RDONLY)
+        }
+    }
     // operations
     pub fn mount(&mut self) -> MainResult {
         assert!(!self.mounted, "Cannot mount twice!\n{:?}\n", self);
@@ -91,6 +104,22 @@ impl MountEntry {
     }
 }
 
+impl Mounts {
+    pub fn add(&mut self, entry: MountEntry) -> &mut Self {
+        self.mounts.push(entry);
+        self
+    }
+    pub fn mount_all(&mut self) -> MainResult {
+        for mut i in &mut self.mounts {
+            i.mount()?;
+        }
+        Ok(())
+    }
+    pub unsafe fn vec_mut(&mut self) -> &mut Vec<MountEntry> {
+        &mut self.mounts
+    }
+}
+
 impl Drop for MountEntry {
     fn drop(&mut self) {
         if !self.unmount_on_drop || !self.mounted {
@@ -98,4 +127,29 @@ impl Drop for MountEntry {
         }
         expect!(self.unmount(), "Failed to cleanup mountpoint: {:?}", self);
     }
+}
+
+impl Drop for Mounts {
+    fn drop(&mut self) {
+        if let Err(e) = catch_unwind(AssertUnwindSafe(
+            || {
+                while let Some(_) = self.mounts.pop() {}
+            },
+        )) {
+            panic!(
+                "Unmount failure during recursive mount cleanup: {:?}, remaining mounts: {:?}",
+                e, self.mounts
+            );
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+
+pub fn base_mounts() -> Vec<MountEntry> {
+    vec![
+        MountEntry::new("/proc".into())
+            .fstype(CString::new("proc").unwrap())
+            .readonly(true),
+    ]
 }

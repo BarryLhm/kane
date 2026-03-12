@@ -1,5 +1,7 @@
 #![allow(unused)]
 
+use auto_allocator;
+
 use clap::Parser;
 
 use kane::*;
@@ -35,6 +37,7 @@ fn main() -> MainResult {
     let p = PathBuf::from("aaa\0bbb");
     dbg!(p);
     FIXME!("Eliminate unnecessary pubs!!");
+    _caps::drop(None, CapSet::Effective, Capability::CAP_SYS_NICE)?;
     cont.run()?;
     Ok(())
 }

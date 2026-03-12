@@ -14,7 +14,8 @@ pub struct Container {
     pub exec: PathBuf,
     pub cmdline: Vec<CString>,
     pub env: environ::Environ,
-    mounts: Vec<mount::MountEntry>,
+    pub caps: caps::Caps,
+    pub mounts: mount::Mounts,
     pub seccomp_rules: seccomp::SeccompRules,
     pub limits: cgroup::Limits,
     pub cgroup: cgroup::Cgroup,
@@ -25,7 +26,7 @@ impl Container {
         Self {
             name,
             root: expect!(
-                fs::canonicalize(root),
+                _fs::canonicalize(root),
                 "Invalid root directory: '{}'\n",
                 root.display()
             ),
@@ -35,7 +36,8 @@ impl Container {
                 .map(|&x| CString::new(x).unwrap())
                 .collect(),
             env: environ::Environ::default(),
-            mounts: vec![],
+            caps: caps::Caps::default(),
+            mounts: mount::Mounts::default(),
             seccomp_rules: seccomp::SeccompRules::default(),
             limits: cgroup::Limits::default(),
             cgroup: cgroup::Cgroup::default(),
@@ -72,7 +74,7 @@ impl Container {
         self.spawn(|| -> MainResult {
             self.cgroup.apply_limits(&self.limits);
             chroot(&self.root)?;
-            env::set_current_dir("/")?;
+            _env::set_current_dir("/")?;
             assert!(
                 self.seccomp_rules.is_allowed("execve")?,
                 "who banned execve?"
