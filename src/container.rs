@@ -31,10 +31,7 @@ impl Container {
                 root.display()
             ),
             exec: PathBuf::from("/bin/sh"),
-            cmdline: ["sh", "-l"]
-                .iter()
-                .map(|&x| CString::new(x).unwrap())
-                .collect(),
+            cmdline: vec![c"sh".into(), c"-l".into()],
             env: environ::Environ::default(),
             caps: caps::Caps::default(),
             mounts: mount::Mounts::default(),
@@ -47,7 +44,7 @@ impl Container {
         // mount proc
         let mut proc_dir = self.root.clone();
         proc_dir.push("proc");
-        let mut proc_mount = mount::MountEntry::new(proc_dir).fstype(CString::new("proc").unwrap());
+        let mut proc_mount = mount::MountEntry::new(proc_dir).fstype(c"proc".into());
         proc_mount.mount()?;
         // execute
         match (unsafe { fork() }.expect("Failed to spawn process\n")) {

@@ -29,7 +29,7 @@ fn main() -> MainResult {
         .add("mount", seccomp::ScmpAction::KillProcess)?;
     cont.seccomp_rules
         .add("execve", seccomp::ScmpAction::KillProcess)?;
-    cont.env.insert(CString::new("a")?, CString::new("a")?);
+    cont.env.insert(c"a".into(), c"a".into());
 
     dbg!(&cont);
     dbg!(cont.env.join_env());
@@ -38,6 +38,7 @@ fn main() -> MainResult {
     dbg!(p);
     FIXME!("Eliminate unnecessary pubs!!");
     _caps::drop(None, CapSet::Effective, Capability::CAP_SYS_NICE)?;
+    dbg!(WORKDIR);
     cont.run()?;
     Ok(())
 }

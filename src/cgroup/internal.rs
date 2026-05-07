@@ -1,4 +1,7 @@
 use super::*;
+use crate::*;
+
+pub static CGROUP_ROOT: &str = constr!(WORKDIR, "/cgroup");
 
 #[derive(Debug, Default)]
 pub enum LimitValue<T> {

@@ -1,22 +1,24 @@
 use super::*;
+use crate::*;
 
 #[derive(Debug)]
 pub enum Controller {
-    Memory(Memory),
-    CpuPercent(CpuPercent),
+    Memory,
+    Cpu,
 }
 
-#[derive(Debug)]
-pub struct Memory {}
-
-#[derive(Debug)]
-pub struct CpuPercent {}
-
-/*
-pub fn mount() {
-    let mnt = mount::MountEntry::new(CGROUP_ROOT.into()).fstype("cgroup".into());
+pub fn mount_entry(controller: &Controller) -> mount::MountEntry {
+    mount::MountEntry::new(CGROUP_ROOT.into())
+        .fstype(c"cgroup".into())
+        .data(
+            match controller {
+                Controller::Memory => c"memory",
+                Controller::Cpu => c"cpu",
+            }
+            .into(),
+        )
 }
-*/
+
 impl Controller {
     pub fn apply(&self, limits: &Limits) -> MainResult {
         FIXME!("implement cgroup v1");

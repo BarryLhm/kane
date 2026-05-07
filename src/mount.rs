@@ -1,6 +1,6 @@
-use super::*;
+use crate::*;
 
-use nix::mount::{MntFlags, MsFlags, mount, umount2};
+use nix::mount::{MntFlags as UnmountFlags, MsFlags as MountFlags, mount, umount2 as unmount};
 
 // FIXME: maybe use mount tree instead
 #[derive(Debug, Default)]
@@ -13,8 +13,8 @@ pub struct MountEntry {
     source: Option<PathBuf>,
     target: PathBuf,
     fstype: Option<CString>,
-    flags_mount: MsFlags,
-    flags_unmount: MntFlags,
+    mount_flags: MountFlags,
+    unmount_flags: UnmountFlags,
     data: Option<CString>,
     mounted: bool,
     unmount_on_drop: bool,
@@ -26,8 +26,8 @@ impl MountEntry {
             source: None,
             target,
             fstype: None,
-            flags_mount: MsFlags::empty(),
-            flags_unmount: MntFlags::MNT_DETACH,
+            mount_flags: MountFlags::empty(),
+            unmount_flags: UnmountFlags::MNT_DETACH,
             data: None,
             mounted: false,
             unmount_on_drop: true,
@@ -36,7 +36,7 @@ impl MountEntry {
     pub fn new_bind(source: PathBuf, target: PathBuf) -> Self {
         Self::new(target)
             .source(source)
-            .add_mount_flags(MsFlags::MS_BIND)
+            .add_mount_flags(MountFlags::MS_BIND)
     }
     // fields
     pub fn source(mut self, source: PathBuf) -> Self {
@@ -56,28 +56,25 @@ impl MountEntry {
         self
     }
     // flags
-    fn add_mount_flags(mut self, flags: MsFlags) -> Self {
-        self.flags_mount.insert(flags);
+    pub fn add_mount_flags(mut self, flags: MountFlags) -> Self {
+        self.mount_flags.insert(flags);
         self
     }
-    fn add_unmount_flags(mut self, flags: MntFlags) -> Self {
-        self.flags_unmount.insert(flags);
+    pub fn add_unmount_flags(mut self, flags: UnmountFlags) -> Self {
+        self.unmount_flags.insert(flags);
         self
     }
-    fn rm_mount_flags(mut self, flags: MsFlags) -> Self {
-        self.flags_mount.remove(flags);
+    pub fn rm_mount_flags(mut self, flags: MountFlags) -> Self {
+        self.mount_flags.remove(flags);
         self
     }
-    fn rm_unmount_flags(mut self, flags: MntFlags) -> Self {
-        self.flags_unmount.remove(flags);
+    pub fn rm_unmount_flags(mut self, flags: UnmountFlags) -> Self {
+        self.unmount_flags.remove(flags);
         self
     }
-    fn readonly(mut self, ro: bool) -> Self {
-        if (ro) {
-            self.add_mount_flags(MsFlags::MS_RDONLY)
-        } else {
-            self.rm_mount_flags(MsFlags::MS_RDONLY)
-        }
+    pub fn readonly(mut self, ro: bool) -> Self {
+        self.mount_flags.set(MountFlags::MS_RDONLY, ro);
+        self
     }
     // operations
     pub fn mount(&mut self) -> MainResult {
@@ -86,7 +83,7 @@ impl MountEntry {
             self.source.as_deref(),
             &self.target,
             self.fstype.as_deref(),
-            self.flags_mount,
+            self.mount_flags,
             self.data.as_deref(),
         )?;
         self.mounted = true;
@@ -98,7 +95,7 @@ impl MountEntry {
             "Cannot unmount when not mounted!\n{:?}\n",
             self
         );
-        umount2(&self.target, self.flags_unmount)?;
+        unmount(&self.target, self.unmount_flags)?;
         self.mounted = false;
         Ok(())
     }
@@ -149,7 +146,7 @@ impl Drop for Mounts {
 pub fn base_mounts() -> Vec<MountEntry> {
     vec![
         MountEntry::new("/proc".into())
-            .fstype(CString::new("proc").unwrap())
+            .fstype(c"proc".into())
             .readonly(true),
     ]
 }
