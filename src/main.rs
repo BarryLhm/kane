@@ -26,9 +26,9 @@ fn main() -> MainResult {
     let mut cont = Container::new("test".into(), &cli.root);
 
     cont.seccomp_rules
-        .add("mount", seccomp::ScmpAction::KillProcess)?;
-    cont.seccomp_rules
-        .add("execve", seccomp::ScmpAction::KillProcess)?;
+        .set("mount", seccomp::ScmpAction::KillProcess)?;
+    //    cont.seccomp_rules
+    //      .add("execve", seccomp::ScmpAction::KillProcess)?;
     cont.env.insert(c"a".into(), c"a".into());
 
     dbg!(&cont);

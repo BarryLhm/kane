@@ -13,7 +13,11 @@ pub mod caps;
 pub mod cgroup;
 pub mod container;
 pub mod environ;
+pub mod i18n;
+pub mod logging;
 pub mod mount;
 pub mod seccomp;
 
 pub use container::Container;
+pub use i18n::{Message, gettext};
+pub use logging::log;

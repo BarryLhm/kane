@@ -13,8 +13,8 @@ pub enum LimitValue<T> {
 
 #[derive(Debug, Default)]
 pub enum Controller {
-    V1(v1::Controller),
-    V2(v2::Controller),
+    V1(v1::CGNodeV1),
+    V2(v2::CGNodeV2),
     Unsupported,
     #[default]
     Undetected,

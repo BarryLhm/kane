@@ -3,8 +3,8 @@ use crate::*;
 pub mod v1;
 pub mod v2;
 
-pub const CGROUP_MOUNT: &str = "/sys/fs/cgroup/";
-pub const CGROUP_ROOT: &str = "/sys/fs/cgroup/ruri";
+pub const CGROUP_MOUNT: &str = "/sys/fs/cgroup";
+pub const CGROUP_ROOT: &str = constr!(CGROUP_MOUNT, "/ruri");
 
 pub(crate) mod internal;
 pub(crate) use internal::*;
@@ -17,6 +17,7 @@ pub use internal::LimitValue::*;
 pub struct Limits {
     pub memory: LimitValue<u64>,
     pub cpupercent: LimitValue<Percent>,
+    pub cpuset: LimitValue<()>,
 }
 
 #[derive(Debug, Default)]

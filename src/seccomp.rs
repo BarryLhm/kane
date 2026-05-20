@@ -4,8 +4,8 @@ pub use libseccomp::{ScmpAction, ScmpArch, ScmpFilterContext, ScmpSyscall};
 
 #[derive(Debug)]
 pub struct SeccompRules {
-    default_action: ScmpAction,
-    rules: HashMap<ScmpSyscall, ScmpAction>,
+    pub default_action: ScmpAction,
+    pub rules: HashMap<ScmpSyscall, ScmpAction>,
 }
 
 impl SeccompRules {
@@ -16,15 +16,15 @@ impl SeccompRules {
         }
     }
     pub fn get(&self, syscall: &str) -> StdResult<Option<&ScmpAction>> {
-        Ok(self.rules.get(&ScmpSyscall::from_name(syscall)?))
+        Ok(self.rules.get(&resolve_syscall_name(syscall)?))
     }
-    pub fn add(&mut self, syscall: &str, action: ScmpAction) -> MainResult {
-        self.rules.insert(ScmpSyscall::from_name(syscall)?, action);
-        Ok(())
+    pub fn set(&mut self, syscall: &str, action: ScmpAction) -> StdResult<&mut Self> {
+        self.rules.insert(resolve_syscall_name(syscall)?, action);
+        Ok(self)
     }
-    pub fn remove(&mut self, syscall: &str) -> MainResult {
-        self.rules.remove(&ScmpSyscall::from_name(syscall)?);
-        Ok(())
+    pub fn remove(&mut self, syscall: &str) -> StdResult<&mut Self> {
+        self.rules.remove(&resolve_syscall_name(syscall)?);
+        Ok(self)
     }
     pub fn apply(&self) -> MainResult {
         let mut filter = ScmpFilterContext::new(self.default_action)?;
@@ -48,11 +48,20 @@ impl Default for SeccompRules {
     }
 }
 
-fn is_action_allowed(action: ScmpAction) -> bool {
+pub fn is_action_allowed(action: ScmpAction) -> bool {
     use ScmpAction::{Allow, Log, Notify, Trace};
     match action {
         Allow | Log | Trace(_) | Notify => true,
         _ => false,
+    }
+}
+
+pub fn resolve_syscall_name(name: &str) -> StdResult<ScmpSyscall> {
+    let call = ScmpSyscall::new(name);
+    if call != libseccomp_sys::__NR_SCMP_ERROR {
+        Ok(call)
+    } else {
+        Ok(ScmpSyscall::from_name(name)?)
     }
 }
 

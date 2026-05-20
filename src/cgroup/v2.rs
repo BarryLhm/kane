@@ -4,19 +4,23 @@ use crate::*;
 pub const CGROUP_V2_MOUNT: &str = constr!(CGROUP_ROOT, "/v2");
 
 #[derive(Debug)]
-pub enum Controller {
-    //
+pub struct CGNodeV2 {
+    pub mount: mount::MountEntry,
 }
 
-impl Controller {
+impl CGNodeV2 {
+    pub fn mount_entry() -> mount::MountEntry {
+        mount::MountEntry::new(CGROUP_V2_MOUNT.into()).fstype(c"cgroup2".into())
+    }
+    pub fn init() -> Self {
+        let mut mount = Self::mount_entry();
+        mount.mount();
+        Self { mount }
+    }
     pub fn apply(&self, limits: &Limits) -> MainResult {
         FIXME!("implement cgroup v2");
         Ok(())
     }
-}
-
-fn mount_entry() -> mount::MountEntry {
-    mount::MountEntry::new(CGROUP_V2_MOUNT.into())
 }
 
 /*pub fn kill() {
