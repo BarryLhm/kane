@@ -1,0 +1,16 @@
+// {mark}
+#[allow(non_camel_case_types)]
+pub enum Lang {
+    // {mark}
+}
+
+// {mark}
+
+impl Lang {
+    pub fn gettext(&self, msg: &super::Message) -> &str {
+        match self {
+            // {mark}
+        }
+    }
+}
+// {mark}
