@@ -23,7 +23,7 @@ pub struct Container {
 
 impl Container {
     pub fn new(name: String, root: &Path) -> Self {
-        log(gettext(&Message::test));
+        log(&gettext(&Message::creating_container(&name)));
         Self {
             name,
             root: expect!(

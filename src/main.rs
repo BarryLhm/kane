@@ -31,7 +31,8 @@ fn main() -> MainResult {
     //      .add("execve", seccomp::ScmpAction::KillProcess)?;
     cont.env.insert(c"a".into(), c"a".into());
 
-    dbg!(&cont);
+    //    dbg!(&cont);
+    dbg!(i18n::Lang::en_US.gettext(&i18n::Message::test));
     dbg!(cont.env.join_env());
 
     let p = PathBuf::from("aaa\0bbb");

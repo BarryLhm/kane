@@ -1,5 +1,7 @@
-pub fn gettext(msg: &super::super::Message) -> &'static str {
+use super::super::Message::{self, *};
+pub fn gettext(msg: &Message) -> String {
     match msg {
-        _ => "Untranslated",
+        creating_container(name) => format!("Creating container named {}", name),
+        _ => "Untranslated".to_string(),
     }
 }
