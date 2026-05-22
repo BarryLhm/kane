@@ -1,0 +1,7 @@
+use super::super::Message::{self, *};
+pub fn gettext(msg: &Message) -> Option<String> {
+    match msg {
+        // {mark}
+        _ => None,
+    }
+}

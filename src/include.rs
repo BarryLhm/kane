@@ -10,17 +10,10 @@ pub use std::path::{Path, PathBuf};
 pub use caps::{self as _caps, CapSet, Capability};
 pub use color_print::{ceprintln, cprintln};
 pub use const_str::concat as constr;
+pub use derive_more::Display;
 pub use expect_macro::expect;
 pub use macro_pub::macro_pub;
 
 pub type NoneResult = Result<(), ()>;
 pub type StdResult<T> = Result<T, Box<dyn Error>>;
 pub type MainResult = StdResult<()>;
-
-pub static WORKDIR: &str = constr!("/dev/.", env!("CARGO_PKG_NAME"));
-
-pub mod fixme;
-pub mod percent;
-
-pub use fixme::FIXME;
-pub use percent::Percent;

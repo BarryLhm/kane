@@ -6,8 +6,8 @@ use clap::Parser;
 
 use kane::*;
 
-mod internal;
-use internal::*;
+mod include;
+use include::*;
 
 #[derive(Debug, Parser)]
 #[command(version)]
@@ -25,6 +25,9 @@ fn main() -> MainResult {
     println!("Args: {:?}", cli);
     let mut cont = Container::new("test".into(), &cli.root);
 
+    unsafe {
+        i18n::LANG = i18n::Lang::zh_CN;
+    }
     cont.seccomp_rules
         .set("mount", seccomp::ScmpAction::KillProcess)?;
     //    cont.seccomp_rules
@@ -38,6 +41,7 @@ fn main() -> MainResult {
     let p = PathBuf::from("aaa\0bbb");
     dbg!(p);
     FIXME!("Eliminate unnecessary pubs!!");
+    FIXME!("Implement specified errors!!");
     _caps::drop(None, CapSet::Effective, Capability::CAP_SYS_NICE)?;
     dbg!(WORKDIR);
     cont.run()?;

@@ -1,0 +1,2 @@
+creating_container(name): "创建名为 {} 的容器...", name
+trying_to_mount_proc: "尝试挂载 /proc ..."

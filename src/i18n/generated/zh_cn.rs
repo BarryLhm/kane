@@ -1,5 +1,8 @@
-pub fn gettext(msg: &super::Message) -> String {
+use super::super::Message::{self, *};
+pub fn gettext(msg: &Message) -> Option<String> {
     match msg {
-        _ => "Untranslated",
+        creating_container(name) => Some(format!("创建名为 {} 的容器...", name)),
+        trying_to_mount_proc => Some(format!("尝试挂载 /proc ...")),
+        _ => None,
     }
 }

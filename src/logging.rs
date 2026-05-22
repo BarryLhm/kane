@@ -1,5 +1,5 @@
 use crate::*;
 
 pub fn log(msg: &str) {
-    eprintln!("{}", msg);
+    ceprintln!("<c!>[log] {}", msg);
 }

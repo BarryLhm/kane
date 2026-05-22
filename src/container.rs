@@ -46,6 +46,7 @@ impl Container {
         let mut proc_dir = self.root.clone();
         proc_dir.push("proc");
         let mut proc_mount = mount::MountEntry::new(proc_dir).fstype(c"proc".into());
+        log(&gettext(&Message::trying_to_mount_proc));
         proc_mount.mount()?;
         // execute
         match (unsafe { fork() }.expect("Failed to spawn process\n")) {
