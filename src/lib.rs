@@ -20,7 +20,7 @@ pub mod mount;
 pub mod seccomp;
 
 pub use container::Container;
-pub use i18n::{Lang, Message, gettext};
+pub use i18n::{Lang, Message, gettext, setlang};
 pub use logging::log;
 pub use misc::*;
 

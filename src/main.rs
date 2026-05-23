@@ -25,9 +25,7 @@ fn main() -> MainResult {
     println!("Args: {:?}", cli);
     let mut cont = Container::new("test".into(), &cli.root);
 
-    unsafe {
-        i18n::LANG = i18n::Lang::zh_CN;
-    }
+    unsafe { setlang(Lang::zh_CN) };
     cont.seccomp_rules
         .set("mount", seccomp::ScmpAction::KillProcess)?;
     //    cont.seccomp_rules
