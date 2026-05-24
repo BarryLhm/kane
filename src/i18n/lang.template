@@ -1,5 +1,7 @@
-use super::super::Message::{self, *};
-pub fn gettext(msg: &Message) -> Option<String> {
+use super::super::Message;
+use crate::*;
+//{mark}
+pub fn gettext<'a>(msg: &'a Message<'a>, f: &mut Formatter) -> Option<FmtResult> {
     match msg {
         // {mark}
         _ => None,

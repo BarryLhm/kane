@@ -1,2 +1,7 @@
-creating_container(name): "创建名为 {} 的容器...", name
+creating_container{name}: "创建名为 {} 的容器...", name
 trying_to_mount_proc: "尝试挂载 /proc ..."
+spawning_container: "在容器中生成进程..."
+waiting_for_child: "正在等待子进程"
+parent_process: "父进程"
+trying_to_fork: "尝试 fork ..."
+child_process: "子进程"

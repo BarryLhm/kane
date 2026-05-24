@@ -1,10 +1,17 @@
 use crate::*;
 
 #[allow(non_camel_case_types)]
-#[derive(Display)]
+#[derive(Debug)]
 #[non_exhaustive]
 pub enum Message<'a> {
     test,
-    creating_container(&'a str),
+    creating_container { name: &'a str },
     trying_to_mount_proc,
+    spawning_container,
+    trying_to_fork,
+    waiting_for_child,
+    parent_process,
+    child_process,
+    success,
+    executing(&'a OsStr),
 }

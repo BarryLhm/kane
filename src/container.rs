@@ -23,7 +23,7 @@ pub struct Container {
 
 impl Container {
     pub fn new(name: String, root: &Path) -> Self {
-        log(&gettext(&Message::creating_container(&name)));
+        log!(gettext!(creating_container { name: &name }));
         Self {
             name,
             root: expect!(
@@ -42,27 +42,30 @@ impl Container {
         }
     }
     pub fn spawn(&self, mut f: impl FnMut() -> MainResult) -> MainResult {
-        // mount proc
-        let mut proc_dir = self.root.clone();
-        proc_dir.push("proc");
-        let mut proc_mount = mount::MountEntry::new(proc_dir).fstype(c"proc".into());
-        log(&gettext(&Message::trying_to_mount_proc));
-        proc_mount.mount()?;
+        log!(gettext!(spawning_container));
         // execute
+        log!(gettext!(trying_to_fork));
+        std::io::stdout().flush().unwrap();
         match (unsafe { fork() }.expect("Failed to spawn process\n")) {
             Parent { child } => {
+                log!(format!(
+                    "{}: {}",
+                    gettext!(parent_process),
+                    gettext!(waiting_for_child)
+                ));
                 waitpid(child, None);
             }
             Child => {
-                // UPDATEME deposit forked resources here!
-                std::mem::forget(proc_mount);
+                log!(gettext!(child_process));
                 if let Err(e) = f() {
                     eprintln!("Child error: {e}");
                     std::process::exit(1)
                 }
-                std::process::exit(0);
+                log!(gettext!(success));
                 // NEVER RETURN!!!
-                // or you'll double-free the mounts.
+                // DOUBLE-FREE WARNING!!!
+                std::process::exit(0);
+                unreachable!()
             }
         }
         Ok(())
@@ -71,6 +74,11 @@ impl Container {
         // FIXME move outside
         self.cgroup.detect_availability(&self.limits);
         self.spawn(|| -> MainResult {
+            // mount proc
+            log!(gettext!(trying_to_mount_proc));
+            let mut proc_mount = mount::MountEntry::new("/proc".into()).fstype(c"proc".into());
+            proc_mount.mount()?;
+
             self.cgroup.apply_limits(&self.limits);
             chroot(&self.root)?;
             _env::set_current_dir("/")?;
@@ -79,6 +87,7 @@ impl Container {
                 "who banned execve?"
             );
             self.seccomp_rules.apply();
+            log!(gettext!(executing(self.exec.as_os_str())));
             fexecve(
                 expect!(
                     File::open(&self.exec),

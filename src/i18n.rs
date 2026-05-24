@@ -8,10 +8,24 @@ pub use messages::Message;
 
 pub static mut LANG: Lang = Lang::en_US;
 
-pub fn gettext(msg: &Message) -> String {
-    unsafe { LANG.gettext(msg) }
+#[macro_pub]
+macro_rules! gettext {
+    ($x: expr) => {{
+        use Message::*;
+        &$x
+    }};
 }
 
 pub unsafe fn setlang(lang: Lang) {
     unsafe { LANG = lang };
+}
+
+pub fn untranslated<'a>(msg: &'a Message<'a>, f: &mut Formatter) -> FmtResult {
+    write!(f, "untranslated! {:?}", *msg)
+}
+
+impl<'a> Display for Message<'a> {
+    fn fmt(&self, f: &mut Formatter) -> FmtResult {
+        unsafe { LANG }.gettext(self, f)
+    }
 }

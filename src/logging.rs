@@ -1,5 +1,8 @@
 use crate::*;
 
-pub fn log(msg: &str) {
-    ceprintln!("<c!>[log] {}", msg);
+#[macro_pub]
+macro_rules! log {
+    ($x:expr) => {
+        ceprintln!("<c!>[log] [{}:{}:{}] {}", file!(), line!(), column!(), $x)
+    };
 }

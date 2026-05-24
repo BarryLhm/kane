@@ -21,20 +21,15 @@ struct Cli {
 }
 
 fn main() -> MainResult {
+    // unsafe { setlang(Lang::machine) };
+    unsafe { setlang(Lang::zh_CN) };
     let cli = Cli::parse();
     println!("Args: {:?}", cli);
     let mut cont = Container::new("test".into(), &cli.root);
 
-    unsafe { setlang(Lang::zh_CN) };
     cont.seccomp_rules
         .set("mount", seccomp::ScmpAction::KillProcess)?;
-    //    cont.seccomp_rules
-    //      .add("execve", seccomp::ScmpAction::KillProcess)?;
     cont.env.insert(c"a".into(), c"a".into());
-
-    //    dbg!(&cont);
-    dbg!(i18n::Lang::en_US.gettext(&i18n::Message::test));
-    dbg!(cont.env.join_env());
 
     let p = PathBuf::from("aaa\0bbb");
     dbg!(p);

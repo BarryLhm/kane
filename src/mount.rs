@@ -122,7 +122,7 @@ impl Drop for MountEntry {
         if !self.unmount_on_drop || !self.mounted {
             return;
         }
-        expect!(self.unmount(), "Failed to cleanup mountpoint: {:?}", self);
+        expect!(self.unmount(), "Failed to cleanup mountpoint: {:#?}", self);
     }
 }
 

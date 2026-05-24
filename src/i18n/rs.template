@@ -1,16 +1,21 @@
+use super::Message;
+use crate::*;
+
 #[allow(non_camel_case_types)]
 #[derive(Copy, Clone)]
 pub enum Lang {
+    machine,
     // {mark}
 }
 
 // {mark}
 
 impl Lang {
-    pub fn gettext(self, msg: &super::Message) -> String {
+    pub fn gettext(self, msg: &Message, f: &mut Formatter) -> FmtResult {
         match self {
+            Self::machine => Some(write!(f, "{:?}", msg)),
             // {mark}
         }
-        .unwrap_or_else(|| format!("{}", msg))
+        .unwrap_or_else(|| super::untranslated(msg, f))
     }
 }
