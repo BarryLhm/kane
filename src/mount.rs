@@ -112,6 +112,8 @@ impl Mounts {
         }
         Ok(())
     }
+    /// # Safety
+    /// it's safe if you know what you're doing.
     pub unsafe fn vec_mut(&mut self) -> &mut Vec<MountEntry> {
         &mut self.mounts
     }
@@ -128,11 +130,7 @@ impl Drop for MountEntry {
 
 impl Drop for Mounts {
     fn drop(&mut self) {
-        if let Err(e) = catch_unwind(AssertUnwindSafe(
-            || {
-                while let Some(_) = self.mounts.pop() {}
-            },
-        )) {
+        if let Err(e) = catch_unwind(AssertUnwindSafe(|| while self.mounts.pop().is_some() {})) {
             panic!(
                 "Unmount failure during recursive mount cleanup: {:?}, remaining mounts: {:?}",
                 e, self.mounts

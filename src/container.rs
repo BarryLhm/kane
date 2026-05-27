@@ -10,7 +10,7 @@ use std::os::unix::fs::chroot;
 #[derive(Debug)]
 pub struct Container {
     name: String,
-    root: PathBuf,
+    pub root: PathBuf,
     pub exec: PathBuf,
     pub cmdline: Vec<CString>,
     pub env: environ::Environ,
@@ -88,7 +88,7 @@ impl Container {
             );
             self.seccomp_rules.apply();
             log!(gettext!(executing(self.exec.as_os_str())));
-            fexecve(
+            dbg!(fexecve(
                 expect!(
                     File::open(&self.exec),
                     "Failed to open executable {}\n",
@@ -96,7 +96,9 @@ impl Container {
                 ),
                 self.cmdline.as_ref(),
                 &self.env.join_env(),
-            );
+            ));
+            // no return
+            std::process::exit(0);
             Ok(())
         });
         FIXME!("Receive result");

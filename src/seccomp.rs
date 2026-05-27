@@ -50,10 +50,7 @@ impl Default for SeccompRules {
 
 pub fn is_action_allowed(action: ScmpAction) -> bool {
     use ScmpAction::{Allow, Log, Notify, Trace};
-    match action {
-        Allow | Log | Trace(_) | Notify => true,
-        _ => false,
-    }
+    matches!(action, Allow | Log | Trace(_) | Notify)
 }
 
 pub fn resolve_syscall_name(name: &str) -> StdResult<ScmpSyscall> {

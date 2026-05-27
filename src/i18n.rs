@@ -16,6 +16,8 @@ macro_rules! gettext {
     }};
 }
 
+/// # Safety
+/// not safe. being replaced by oncecell soon
 pub unsafe fn setlang(lang: Lang) {
     unsafe { LANG = lang };
 }
