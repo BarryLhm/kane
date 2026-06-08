@@ -1,7 +1,5 @@
 use crate::*;
 
-use nix::mount::{MntFlags as UnmountFlags, MsFlags as MountFlags, mount, umount2 as unmount};
-
 // FIXME: maybe use mount tree instead
 #[derive(Debug, Default)]
 pub struct Mounts {
@@ -37,6 +35,19 @@ impl MountEntry {
         Self::new(target)
             .source(source)
             .add_mount_flags(MountFlags::MS_BIND)
+    }
+    pub fn new_mask(target: PathBuf) -> Self {
+        Self::new(target)
+            .source("tmpfs".into())
+            .add_mount_flags(MountFlags::MS_RDONLY)
+            .data(c"size=0k".into())
+    }
+    /// # Safety
+    /// use only when /dev/null is accessible e.g. created in container or before changing root.
+    pub unsafe fn new_mask_file(target: PathBuf) -> Self {
+        Self::new(target)
+            .source("/dev/null".into())
+            .add_mount_flags(MountFlags::MS_RDONLY | MountFlags::MS_BIND)
     }
     // fields
     pub fn source(mut self, source: PathBuf) -> Self {
@@ -140,11 +151,3 @@ impl Drop for Mounts {
 }
 
 // -----------------------------------------------------------------------------
-
-pub fn base_mounts() -> Vec<MountEntry> {
-    vec![
-        MountEntry::new("/proc".into())
-            .fstype(c"proc".into())
-            .readonly(true),
-    ]
-}

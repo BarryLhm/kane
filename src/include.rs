@@ -13,6 +13,7 @@ pub use color_print::{ceprintln, cprintln};
 pub use const_str::concat as constr;
 pub use expect_macro::expect;
 pub use macro_pub::macro_pub;
+pub use nix::mount::{MntFlags as UnmountFlags, MsFlags as MountFlags, mount, umount2 as unmount};
 
 pub type NoneResult = Result<(), ()>;
 pub type StdResult<T> = Result<T, Box<dyn Error>>;
