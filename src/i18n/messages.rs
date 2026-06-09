@@ -14,4 +14,10 @@ pub enum Message<'a> {
     child_process,
     success,
     executing(&'a OsStr),
+    detecting_runtime,
+    detecting_mntns,
+    detecting_caps,
+    mntns_not_supported,
+    caps_insufficient,
+    runtime_ok,
 }

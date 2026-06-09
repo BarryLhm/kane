@@ -11,8 +11,8 @@ pub struct MountEntry {
     source: Option<PathBuf>,
     target: PathBuf,
     fstype: Option<CString>,
-    mount_flags: MountFlags,
-    unmount_flags: UnmountFlags,
+    mount_flags: MsFlags,
+    unmount_flags: MntFlags,
     data: Option<CString>,
     mounted: bool,
     unmount_on_drop: bool,
@@ -24,30 +24,35 @@ impl MountEntry {
             source: None,
             target,
             fstype: None,
-            mount_flags: MountFlags::empty(),
-            unmount_flags: UnmountFlags::MNT_DETACH,
+            mount_flags: MsFlags::empty(),
+            unmount_flags: MntFlags::MNT_DETACH,
             data: None,
             mounted: false,
             unmount_on_drop: true,
         }
     }
+    // templates
     pub fn new_bind(source: PathBuf, target: PathBuf) -> Self {
         Self::new(target)
             .source(source)
-            .add_mount_flags(MountFlags::MS_BIND)
+            .add_mount_flags(MsFlags::MS_BIND)
     }
     pub fn new_mask(target: PathBuf) -> Self {
         Self::new(target)
+            .fstype(c"tmpfs".into())
             .source("tmpfs".into())
-            .add_mount_flags(MountFlags::MS_RDONLY)
+            .readonly(true)
             .data(c"size=0k".into())
     }
     /// # Safety
     /// use only when /dev/null is accessible e.g. created in container or before changing root.
     pub unsafe fn new_mask_file(target: PathBuf) -> Self {
-        Self::new(target)
-            .source("/dev/null".into())
-            .add_mount_flags(MountFlags::MS_RDONLY | MountFlags::MS_BIND)
+        Self::new_bind("/dev/null".into(), target).readonly(true)
+    }
+    pub fn new_ro_subtree(target: PathBuf) -> Self {
+        Self::new_bind(target.clone(), target)
+            .readonly(true)
+            .recursive(true)
     }
     // fields
     pub fn source(mut self, source: PathBuf) -> Self {
@@ -66,31 +71,35 @@ impl MountEntry {
         self.unmount_on_drop = !keep;
         self
     }
-    // flags
-    pub fn add_mount_flags(mut self, flags: MountFlags) -> Self {
+    pub fn add_mount_flags(mut self, flags: MsFlags) -> Self {
         self.mount_flags.insert(flags);
         self
     }
-    pub fn add_unmount_flags(mut self, flags: UnmountFlags) -> Self {
+    pub fn add_unmount_flags(mut self, flags: MntFlags) -> Self {
         self.unmount_flags.insert(flags);
         self
     }
-    pub fn rm_mount_flags(mut self, flags: MountFlags) -> Self {
+    pub fn rm_mount_flags(mut self, flags: MsFlags) -> Self {
         self.mount_flags.remove(flags);
         self
     }
-    pub fn rm_unmount_flags(mut self, flags: UnmountFlags) -> Self {
+    pub fn rm_unmount_flags(mut self, flags: MntFlags) -> Self {
         self.unmount_flags.remove(flags);
         self
     }
+    // flag templates
     pub fn readonly(mut self, ro: bool) -> Self {
-        self.mount_flags.set(MountFlags::MS_RDONLY, ro);
+        self.mount_flags.set(MsFlags::MS_RDONLY, ro);
+        self
+    }
+    pub fn recursive(mut self, rec: bool) -> Self {
+        self.mount_flags.set(MsFlags::MS_REC, rec);
         self
     }
     // operations
     pub fn mount(&mut self) -> MainResult {
         assert!(!self.mounted, "Cannot mount twice!\n{:?}\n", self);
-        mount(
+        nix::mount::mount(
             self.source.as_deref(),
             &self.target,
             self.fstype.as_deref(),
@@ -106,7 +115,7 @@ impl MountEntry {
             "Cannot unmount when not mounted!\n{:?}\n",
             self
         );
-        unmount(&self.target, self.unmount_flags)?;
+        nix::mount::umount2(&self.target, self.unmount_flags)?;
         self.mounted = false;
         Ok(())
     }

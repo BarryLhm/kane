@@ -27,4 +27,4 @@ expect_macro = "0.2.1"
 libseccomp = { version = "0.4.0", features = ["const-syscall"] }
 libseccomp-sys = "0.3.0"
 macro_pub = "0.1.0"
-nix = { version = "0.31.1", features = ["mount", "process"] }
+nix = { version = "0.31.1", features = ["fs", "mount", "process", "sched"] }

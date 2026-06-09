@@ -35,3 +35,31 @@ impl Percent {
         <Percent as Into<u8>>::into(self)
     }
 }
+
+pub fn detect_runtime() -> bool {
+    macro_rules! detect {
+        ($test: expr, $msg1 :expr, $msg2 :expr) => {
+            log!(gettext!($msg1));
+            if !$test {
+                log!(gettext!($msg2));
+                return false;
+            }
+        };
+    }
+    log!(gettext!(detecting_runtime));
+    detect!(
+        nix::unistd::access("/proc/self/ns/mnt", AccessFlags::F_OK).is_ok(),
+        detecting_mntns,
+        mntns_not_supported
+    );
+    detect!(
+        matches!(
+            _caps::has_cap(None, CapSet::Effective, Capability::CAP_SYS_ADMIN),
+            Ok(true)
+        ),
+        detecting_caps,
+        caps_insufficient
+    );
+    log!(gettext!(runtime_ok));
+    true
+}

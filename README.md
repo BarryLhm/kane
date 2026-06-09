@@ -1,6 +1,9 @@
 # kane
 
-rust version of ruri
+a container core for use on android
 
-original project:
-https://github.com/RuriOSS/ruri
+# requirements
+
+this program/library assumes you have:
+- root/unprivileged userns support (you should always use proot otherwise)
+- mnt ns support (this is enforced by android)

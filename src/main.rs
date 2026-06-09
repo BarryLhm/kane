@@ -21,16 +21,17 @@ fn main() -> MainResult {
     unsafe { setlang(Lang::zh_CN) };
     let cli = Cli::parse();
     println!("Args: {:?}", cli);
-    let mut cont = Container::new("test".into(), &cli.root);
     unsafe { _env::remove_var("LD_PRELOAD") };
+    dbg!(container::mount_masks(&PathBuf::from("/sjs")));
+    FIXME!("Eliminate unnecessary pubs!!");
+    FIXME!("Implement specified errors!!");
+    _caps::drop(None, CapSet::Effective, Capability::CAP_SYS_NICE)?;
+
+    let mut cont = Container::new("test".into(), &cli.root)?;
     cont.exec = "/bin/sh".into();
     cont.seccomp_rules
         .set("mount", seccomp::ScmpAction::KillProcess)?;
     cont.env.insert(c"a".into(), c"a".into());
-
-    FIXME!("Eliminate unnecessary pubs!!");
-    FIXME!("Implement specified errors!!");
-    _caps::drop(None, CapSet::Effective, Capability::CAP_SYS_NICE)?;
     cont.run()?;
     Ok(())
 }

@@ -22,9 +22,12 @@ pub struct Container {
 }
 
 impl Container {
-    pub fn new(name: String, root: &Path) -> Self {
+    pub fn new(name: String, root: &Path) -> StdResult<Self> {
         log!(gettext!(creating_container { name: &name }));
-        Self {
+        if !misc::detect_runtime() {
+            return Err("Runtime error".into());
+        }
+        Ok(Self {
             name,
             root: expect!(
                 _fs::canonicalize(root),
@@ -39,7 +42,7 @@ impl Container {
             seccomp_rules: seccomp::SeccompRules::default(),
             limits: cgroup::Limits::default(),
             cgroup: cgroup::Cgroup::default(),
-        }
+        })
     }
     pub fn spawn(&self, mut f: impl FnMut() -> MainResult) -> MainResult {
         log!(gettext!(spawning_container));
@@ -107,46 +110,46 @@ impl Container {
 }
 
 //
+fn mount_base() {
+    //    mount::MountEntry::new("/proc");
+}
 
-fn safe_mounts() {
-    let shm_dir = ["/dev/shm"]; // tmpfs
+pub fn mount_masks(root: &Path) -> Vec<mount::MountEntry> {
+    let mask_dirs = ["proc/scsi", "sys/firmware", "sys/fs/pstore"]; // ro tmpfs
+    let mask_files = ["proc/keys", "proc/timer_list"];
     let ro_paths = [
-        "/proc/asound",
-        "/proc/bus",
-        "/proc/fs",
-        "/proc/irq",
-        "/proc/sys",
-        "/proc/sysrq-trigger",
+        "proc/asound",
+        "proc/bus",
+        "proc/fs",
+        "proc/irq",
+        "proc/sys",
+        "proc/sysrq-trigger",
     ];
-    let mask_dirs = ["/proc/scsi"]; // ro tmpfs
-    let mask_files = [
-        "/proc/keys",
-        "/proc/timer_list",
-        "/sys/firmware",
-        "/sys/fs/pstore",
-    ];
-    let dev_files = [
-        "/dev/null",
-        "/dev/zero",
-        "/dev/full",
-        "/dev/tty",
-        "/dev/random",
-        "/dev/urandom",
-    ];
-    let a = MountFlags::MS_NOEXEC;
 
-    let mask_mounts: Vec<_> = mask_dirs
-        .iter()
-        .map(|path| mount::MountEntry::new_mask(path.into()))
-        .chain(mask_files.iter().map(|path| {
-            mount::MountEntry::new_bind("/dev/null".into(), path.into())
-                .add_mount_flags(MountFlags::MS_RDONLY)
-        }))
-        .chain(ro_paths.iter().map(|path| {
-            mount::MountEntry::new_bind(path.into(), path.into())
-                .add_mount_flags(MountFlags::MS_RDONLY)
-        }))
-        .collect();
+    let shm_dir = ["dev/shm"]; // tmpfs
+    let dev_files = [
+        "dev/null",
+        "dev/zero",
+        "dev/full",
+        "dev/tty",
+        "dev/random",
+        "dev/urandom",
+    ];
+
+    let mask_mounts: Vec<_> =
+        mask_dirs
+            .iter()
+            .map(|path| mount::MountEntry::new_mask(root.join(path)))
+            .chain(mask_files.iter().map(|path| unsafe {
+                mount::MountEntry::new_mask_file(root.to_owned().join(path))
+            }))
+            .chain(
+                ro_paths
+                    .iter()
+                    .map(|path| mount::MountEntry::new_ro_subtree(root.join(path))),
+            )
+            .collect();
+    mask_mounts
 }
 /*
 tmpfs on /etc/resolv.conf type tmpfs (rw,nosuid,nodev,relatime,size=183132k,nr_inodes=45783,mode=700,uid=1000,gid=1000)
@@ -154,7 +157,7 @@ tmpfs on /etc/hosts type tmpfs (rw,nosuid,nodev,relatime,size=183132k,nr_inodes=
 shm on /dev/shm type tmpfs (rw,nosuid,nodev,noexec,relatime,size=64000k,uid=1000,gid=1000)
 tmpfs on /run/.containerenv type tmpfs (rw,nosuid,nodev,relatime,size=183132k,nr_inodes=45783,mode=700,uid=1000,gid=1000)
 tmpfs on /etc/hostname type tmpfs (rw,nosuid,nodev,relatime,size=183132k,nr_inodes=45783,mode=700,uid=1000,gid=1000)
-overlay on / type overlay (rw,relatime,lowerdir=/home/barrylhm/.local/share/containers/storage/overlay/l/MBILQ65HBKBKVTC6W3MCEIUTIA:/home/barrylhm/.local/share/containers/storage/overlay/l/6J6MJKUQM6W24F5HQRGMZC4MTZ:/home/barrylhm/.local/share/containers/storage/overlay/l/VVBRGU44VUOJOGRPMPJ7SQVKHC:/home/barrylhm/.local/share/containers/storage/overlay/l/VAHVANO665RSJF2EXDEFPC6P24:/home/barrylhm/.local/share/containers/storage/overlay/l/5LIFFZZGDW643E2P6YE2UIYQAO:/home/barrylhm/.local/share/containers/storage/overlay/l/QN2C6EFZY27VHCHZUP4TTLMP5Q,upperdir=/home/barrylhm/.local/share/containers/storage/overlay/74a897e959b93f1bbbeb4df2841e433566d13641261624b5f910ed19ee18a172/diff,workdir=/home/barrylhm/.local/share/containers/storage/overlay/74a897e959b93f1bbbeb4df2841e433566d13641261624b5f910ed19ee18a172/work,redirect_dir=nofollow,uuid=on,fsync=volatile,userxattr)
+//ign overlay on / type overlay (rw,relatime,lowerdir=/home/barrylhm/.local/share/containers/storage/overlay/l/MBILQ65HBKBKVTC6W3MCEIUTIA:/home/barrylhm/.local/share/containers/storage/overlay/l/6J6MJKUQM6W24F5HQRGMZC4MTZ:/home/barrylhm/.local/share/containers/storage/overlay/l/VVBRGU44VUOJOGRPMPJ7SQVKHC:/home/barrylhm/.local/share/containers/storage/overlay/l/VAHVANO665RSJF2EXDEFPC6P24:/home/barrylhm/.local/share/containers/storage/overlay/l/5LIFFZZGDW643E2P6YE2UIYQAO:/home/barrylhm/.local/share/containers/storage/overlay/l/QN2C6EFZY27VHCHZUP4TTLMP5Q,upperdir=/home/barrylhm/.local/share/containers/storage/overlay/74a897e959b93f1bbbeb4df2841e433566d13641261624b5f910ed19ee18a172/diff,workdir=/home/barrylhm/.local/share/containers/storage/overlay/74a897e959b93f1bbbeb4df2841e433566d13641261624b5f910ed19ee18a172/work,redirect_dir=nofollow,uuid=on,fsync=volatile,userxattr)
 
 proc on /proc type proc (rw,nosuid,nodev,noexec,relatime)
 tmpfs on /dev type tmpfs (rw,nosuid,size=65536k,mode=755,uid=1000,gid=1000)
@@ -171,14 +174,15 @@ udev on /dev/tty type devtmpfs (rw,nosuid,noexec,relatime,size=774568k,nr_inodes
 udev on /dev/random type devtmpfs (rw,nosuid,noexec,relatime,size=774568k,nr_inodes=193642,mode=755)
 udev on /dev/urandom type devtmpfs (rw,nosuid,noexec,relatime,size=774568k,nr_inodes=193642,mode=755)
 
+//ok
 // mask
 udev on /proc/keys type devtmpfs (ro,nosuid,relatime,size=774568k,nr_inodes=193642,mode=755)
 tmpfs on /proc/scsi type tmpfs (ro,relatime,size=0k,uid=1000,gid=1000)
 udev on /proc/timer_list type devtmpfs (ro,nosuid,relatime,size=774568k,nr_inodes=193642,mode=755)
-
 tmpfs on /sys/firmware type tmpfs (ro,relatime,size=0k,uid=1000,gid=1000)
 tmpfs on /sys/fs/selinux type tmpfs (ro,relatime,size=0k,uid=1000,gid=1000)
 
+// ok
 //ro
 proc on /proc/asound type proc (ro,nosuid,nodev,noexec,relatime)
 proc on /proc/bus type proc (ro,nosuid,nodev,noexec,relatime)

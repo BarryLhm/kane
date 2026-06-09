@@ -1,7 +1,13 @@
-creating_container{name}: "创建名为 {} 的容器...", name
+creating_container{name}: "创建名为 {name} 的容器...",
 trying_to_mount_proc: "尝试挂载 /proc ..."
 spawning_container: "在容器中生成进程..."
 waiting_for_child: "正在等待子进程"
 parent_process: "父进程"
 trying_to_fork: "尝试 fork ..."
 child_process: "子进程"
+executing(path): "正在执行 {path:?} ..."
+detecting_runtime: "正在检查运行环境 ..."
+detecting_mntns: "正在检查挂载命名空间支持 ..."
+detecting_caps: "正在检查权能 ..."
+caps_insufficient: "权能不足!"
+runtime_ok: "运行时检测成功"
