@@ -13,11 +13,13 @@ pub use color_print::{ceprintln, cprintln};
 pub use const_str::concat as constr;
 pub use expect_macro::expect;
 pub use macro_pub::macro_pub;
+pub use nix::Error as NixError;
 pub use nix::mount::{MntFlags, MsFlags};
 pub use nix::sched::CloneFlags;
 pub use nix::unistd::AccessFlags;
 
 pub type NoneResult = Result<(), ()>;
-pub type StdResult<T> = Result<T, Box<dyn Error>>;
+pub type StdError = Box<dyn Error>;
+pub type StdResult<T> = Result<T, StdError>;
 pub type MainResult = StdResult<()>;
 pub type FmtResult = Result<(), FmtError>;

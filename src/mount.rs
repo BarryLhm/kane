@@ -97,7 +97,7 @@ impl MountEntry {
         self
     }
     // operations
-    pub fn mount(&mut self) -> MainResult {
+    pub fn mount(&mut self) -> MountResult {
         assert!(!self.mounted, "Cannot mount twice!\n{:?}\n", self);
         nix::mount::mount(
             self.source.as_deref(),
@@ -109,7 +109,7 @@ impl MountEntry {
         self.mounted = true;
         Ok(())
     }
-    pub fn unmount(&mut self) -> MainResult {
+    pub fn unmount(&mut self) -> MountResult {
         assert!(
             self.mounted,
             "Cannot unmount when not mounted!\n{:?}\n",
@@ -126,7 +126,7 @@ impl Mounts {
         self.mounts.push(entry);
         self
     }
-    pub fn mount_all(&mut self) -> MainResult {
+    pub fn mount_all(&mut self) -> MountResult {
         for mut i in &mut self.mounts {
             i.mount()?;
         }
@@ -160,3 +160,25 @@ impl Drop for Mounts {
 }
 
 // -----------------------------------------------------------------------------
+
+type MountResult = Result<(), MountError>;
+impl Error for MountError {}
+
+#[derive(Debug)]
+pub enum MountError {
+    NixError(NixError),
+}
+
+impl Display for MountError {
+    fn fmt(&self, f: &mut Formatter) -> FmtResult {
+        match self {
+            Self::NixError(err) => err.fmt(f),
+        }
+    }
+}
+
+impl From<NixError> for MountError {
+    fn from(err: NixError) -> Self {
+        Self::NixError(err)
+    }
+}

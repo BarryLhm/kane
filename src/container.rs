@@ -193,3 +193,31 @@ proc on /proc/irq type proc (ro,nosuid,nodev,noexec,relatime)
 proc on /proc/sys type proc (ro,nosuid,nodev,noexec,relatime)
 proc on /proc/sysrq-trigger type proc (ro,nosuid,nodev,noexec,relatime)
 */
+
+// -----------------------------------------------------------------------------
+
+type ContainerResult = Result<(), ContainerError>;
+impl Error for ContainerError {}
+
+#[derive(Debug)]
+pub enum ContainerError {
+    Mount(mount::MountError),
+    Other(StdError),
+}
+
+impl Display for ContainerError {
+    fn fmt(&self, f: &mut Formatter) -> FmtResult {
+        match self {
+            Self::Mount(err) => err.fmt(f),
+            Self::Other(err) => err.fmt(f),
+        }
+    }
+}
+
+impl From<mount::MountError> for ContainerError {
+    fn from(err: mount::MountError) -> Self {
+        Self::Mount(err)
+    }
+}
+
+//	fn fmt(&self, f: &mut Formatter) -> FmtResult
