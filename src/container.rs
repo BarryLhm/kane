@@ -79,7 +79,9 @@ impl Container {
         self.spawn(|| -> MainResult {
             // mount proc
             log!(gettext!(trying_to_mount_proc));
-            let mut proc_mount = mount::MountEntry::new("/proc".into()).fstype(c"proc".into());
+            let mut proc_mount = mount::MountEntry::new("/proc".into())
+                .source("proc".into())
+                .fstype(c"proc".into());
             proc_mount.mount()?;
 
             self.cgroup.apply_limits(&self.limits);
