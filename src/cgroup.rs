@@ -4,7 +4,7 @@ pub mod v1;
 pub mod v2;
 
 pub const CGROUP_MOUNT: &str = "/sys/fs/cgroup";
-pub const CGROUP_ROOT: &str = constr!(CGROUP_MOUNT, "/ruri");
+pub const CGROUP_ROOT: &str = constr!(CGROUP_MOUNT, "/kane");
 
 pub(crate) mod internal;
 pub(crate) use internal::*;
@@ -29,7 +29,7 @@ pub struct Cgroup {
 }
 
 impl Cgroup {
-    pub fn detect_availability(&mut self, limits: &Limits) -> MainResult {
+    pub fn detect_availability(&mut self, _limits: &Limits) -> MainResult {
         FIXME!("detect v2 availability");
         self.memory = Unsupported;
         self.cpu = Unsupported;
@@ -38,9 +38,9 @@ impl Cgroup {
     }
     pub fn apply_limits(&self, limits: &Limits) -> MainResult {
         FIXME!("cgroup");
-        self.memory.apply(limits);
-        self.cpu.apply(limits);
-        self.cpuset.apply(limits);
+        self.memory.apply(limits)?;
+        self.cpu.apply(limits)?;
+        self.cpuset.apply(limits)?;
         Ok(())
     }
 }

@@ -1,5 +1,4 @@
 use super::*;
-use crate::*;
 
 pub const CGROUP_V2_MOUNT: &str = constr!(CGROUP_ROOT, "/v2");
 
@@ -12,12 +11,12 @@ impl CGNodeV2 {
     pub fn mount_entry() -> mount::MountEntry {
         mount::MountEntry::new(CGROUP_V2_MOUNT.into()).fstype(c"cgroup2".into())
     }
-    pub fn init() -> Self {
+    pub fn init() -> StdResult<Self> {
         let mut mount = Self::mount_entry();
-        mount.mount();
-        Self { mount }
+        mount.mount()?;
+        Ok(Self { mount })
     }
-    pub fn apply(&self, limits: &Limits) -> MainResult {
+    pub fn apply(&self, _limits: &Limits) -> MainResult {
         FIXME!("implement cgroup v2");
         Ok(())
     }

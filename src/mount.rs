@@ -38,9 +38,7 @@ impl MountEntry {
             .add_mount_flags(MsFlags::MS_BIND)
     }
     pub fn new_mask(target: PathBuf) -> Self {
-        Self::new(target)
-            .fstype(c"tmpfs".into())
-            .source("tmpfs".into())
+        Self::new_tmpfs(target)
             .readonly(true)
             .data(c"size=0k".into())
     }
@@ -53,6 +51,11 @@ impl MountEntry {
         Self::new_bind(target.clone(), target)
             .readonly(true)
             .recursive(true)
+    }
+    pub fn new_tmpfs(target: PathBuf) -> Self {
+        Self::new(target)
+            .fstype(c"tmpfs".into())
+            .source("tmpfs".into())
     }
     // fields
     pub fn source(mut self, source: PathBuf) -> Self {
@@ -127,7 +130,7 @@ impl Mounts {
         self
     }
     pub fn mount_all(&mut self) -> MountResult {
-        for mut i in &mut self.mounts {
+        for i in &mut self.mounts {
             i.mount()?;
         }
         Ok(())

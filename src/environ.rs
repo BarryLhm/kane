@@ -25,7 +25,7 @@ impl Environ {
     fn check_key(key: &CString) -> MainResult {
         if key.as_bytes().contains(&b'=') {
             Err("env key contains '='".into())
-        } else if (key.is_empty()) {
+        } else if key.is_empty() {
             Err("env key is null".into())
         } else {
             Ok(())

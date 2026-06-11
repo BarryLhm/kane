@@ -1,5 +1,4 @@
 use super::*;
-use crate::*;
 
 #[derive(Debug)]
 #[non_exhaustive]
@@ -16,7 +15,7 @@ impl CGNodeV1 {
             .fstype(c"cgroup".into())
             .data(self.name().into())
     }
-    pub fn apply(&self, limits: &Limits) -> MainResult {
+    pub fn apply(&self, _limits: &Limits) -> MainResult {
         FIXME!("implement cgroup v1");
         Ok(())
     }
@@ -26,8 +25,6 @@ impl CGNodeV1 {
             Self::Cpu => c"cpu",
             Self::CpuSet => c"cpuset",
             Self::Freezer => c"freezer",
-
-            _ => unimplemented!(),
         }
     }
 }

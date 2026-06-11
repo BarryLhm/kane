@@ -1,5 +1,3 @@
-#![allow(unused)]
-
 //! # kane: Handy Containers
 
 #[cfg(not(any(target_os = "linux", target_os = "android")))]

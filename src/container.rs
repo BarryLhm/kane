@@ -44,23 +44,23 @@ impl Container {
             cgroup: cgroup::Cgroup::default(),
         })
     }
-    pub fn spawn(&self, mut f: impl FnMut() -> MainResult) -> MainResult {
+    pub fn spawn(&mut self, f: fn(&mut Self) -> MainResult) -> MainResult {
         log!(gettext!(spawning_container));
         // execute
         log!(gettext!(trying_to_fork));
         std::io::stdout().flush().unwrap();
-        match (unsafe { fork() }.expect("Failed to spawn process\n")) {
+        match unsafe { fork() }.expect("Failed to spawn process\n") {
             Parent { child } => {
                 log!(format!(
                     "{}: {}",
                     gettext!(parent_process),
                     gettext!(waiting_for_child)
                 ));
-                waitpid(child, None);
+                waitpid(child, None)?;
             }
             Child => {
                 log!(gettext!(child_process));
-                if let Err(e) = f() {
+                if let Err(e) = f(self) {
                     eprintln!("Child error: {e}");
                     std::process::exit(1)
                 }
@@ -68,52 +68,75 @@ impl Container {
                 // NEVER RETURN!!!
                 // DOUBLE-FREE WARNING!!!
                 std::process::exit(0);
-                unreachable!()
             }
         }
         Ok(())
     }
-    pub fn run(&mut self) -> MainResult {
+    pub fn run(&mut self) -> ContainerResult {
         // FIXME move outside
-        self.cgroup.detect_availability(&self.limits);
-        self.spawn(|| -> MainResult {
+        //self.cgroup.detect_availability(&self.limits)?;
+        self.spawn(|cont: &mut Self| -> MainResult {
             // mount proc
             log!(gettext!(trying_to_mount_proc));
-            let mut proc_mount = mount::MountEntry::new("/proc".into())
-                .source("proc".into())
-                .fstype(c"proc".into());
-            proc_mount.mount()?;
-
-            self.cgroup.apply_limits(&self.limits);
-            chroot(&self.root)?;
-            _env::set_current_dir("/")?;
+            FIXME!("fix mount");
+            let cont_dev = cont.root.join("dev");
+            let mut dev_mnt = mount::MountEntry::new_tmpfs(cont_dev.clone());
+            dev_mnt.mount()?;
+            const DEV_NULL: nix::sys::stat::dev_t = 259;
+            nix::sys::stat::mknod(
+                &cont_dev.join("null"),
+                SFlag::S_IFCHR,
+                Mode::S_IRWXU | Mode::S_IRWXG | Mode::S_IRWXO,
+                DEV_NULL,
+            )?;
+            for mnt in mount_base(&cont.root)
+                .into_iter()
+                .chain(mount_masks(&cont.root).into_iter())
+            {
+                cont.mounts.add(mnt);
+            }
+            if let Err(e) = cont.mounts.mount_all() {
+                log!(format_args!("{:?}", e));
+            }
+            //cont.cgroup.apply_limits(&cont.limits)?;
+            cont.seccomp_rules.apply()?;
             assert!(
-                self.seccomp_rules.is_allowed("execve")?,
+                cont.seccomp_rules.is_allowed("execve")?,
                 "who banned execve?"
             );
-            self.seccomp_rules.apply();
-            log!(gettext!(executing(self.exec.as_os_str())));
-            dbg!(fexecve(
+            log!("translate! changing root");
+            chroot(&cont.root)?;
+            _env::set_current_dir("/")?;
+            log!(gettext!(executing(cont.exec.as_os_str())));
+            let _result = fexecve(
                 expect!(
-                    File::open(&self.exec),
+                    File::open(&cont.exec),
                     "Failed to open executable {}\n",
-                    self.exec.display()
+                    cont.exec.display()
                 ),
-                self.cmdline.as_ref(),
-                &self.env.join_env(),
-            ));
+                cont.cmdline.as_ref(),
+                &cont.env.join_env(),
+            );
             // no return
             std::process::exit(0);
-            Ok(())
-        });
+        })?;
         FIXME!("Receive result");
         Ok(())
     }
 }
 
 //
-fn mount_base() {
-    //    mount::MountEntry::new("/proc");
+fn mount_base(root: &Path) -> Vec<mount::MountEntry> {
+    vec![
+        mount::MountEntry::new(root.join("proc"))
+            .source("proc".into())
+            .fstype(c"proc".into()),
+        mount::MountEntry::new(root.join("sys"))
+            .fstype(c"sysfs".into())
+            .source("sysfs".into())
+            .readonly(true),
+        //        mount::MountEntry::new_tmpfs(root.join("dev")),
+    ]
 }
 
 pub fn mount_masks(root: &Path) -> Vec<mount::MountEntry> {
@@ -128,8 +151,8 @@ pub fn mount_masks(root: &Path) -> Vec<mount::MountEntry> {
         "proc/sysrq-trigger",
     ];
 
-    let shm_dir = ["dev/shm"]; // tmpfs
-    let dev_files = [
+    let _shm_dir = ["dev/shm"]; // tmpfs
+    let _dev_files = [
         "dev/null",
         "dev/zero",
         "dev/full",
@@ -220,4 +243,9 @@ impl From<mount::MountError> for ContainerError {
     }
 }
 
+impl From<StdError> for ContainerError {
+    fn from(err: StdError) -> Self {
+        Self::Other(err)
+    }
+}
 //	fn fmt(&self, f: &mut Formatter) -> FmtResult
