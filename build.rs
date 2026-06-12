@@ -3,6 +3,7 @@ fn main() {
     #[cfg(feature = "static-libseccomp")]
     println!("cargo::rustc-link-lib=static=seccomp");
     println!("cargo::rerun-if-changed=src/i18n/gen.sh");
+    println!("cargo::rerun-if-changed=src/i18n/lib.sh");
     println!("cargo::rerun-if-changed=src/i18n/rs.template");
     println!("cargo::rerun-if-changed=src/i18n/lang.template");
     println!("cargo::rerun-if-changed=src/i18n/source/");

@@ -67,12 +67,10 @@ gen_lang() { # generated/<lang>.rs
 	local lang="$1"
 	header
 	template 1
-	echo '#[rustfmt::skip]'
-	template 2
 	while read -r line
-	do field 2 "Message::${line%%:*} => Some(write!(f, ${line#*: })),"
+	do field 1 "Message::${line%%:*} => Some(write!{f,${line#*: }}),"
 	done < "source/$i.txt"
-	template 3
+	template 2
 }
 
 gen() {

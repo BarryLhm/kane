@@ -8,6 +8,7 @@ pub use std::io::Write;
 pub use std::panic::{AssertUnwindSafe, catch_unwind};
 pub use std::path::{Path, PathBuf};
 
+pub use bitflags::bitflags;
 pub use caps::{self as _caps, CapSet, Capability};
 pub use color_print::ceprintln;
 pub use const_str::concat as constr;

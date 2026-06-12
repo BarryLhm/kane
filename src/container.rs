@@ -99,14 +99,15 @@ impl Container {
                 log!(format_args!("{:?}", e));
             }
             //cont.cgroup.apply_limits(&cont.limits)?;
+            log!("translate! changing root");
+            chroot(&cont.root)?;
+            _env::set_current_dir("/")?;
             cont.seccomp_rules.apply()?;
             assert!(
                 cont.seccomp_rules.is_allowed("execve")?,
                 "who banned execve?"
             );
-            log!("translate! changing root");
-            chroot(&cont.root)?;
-            _env::set_current_dir("/")?;
+            //_caps::drop(None, CapSet::Permitted, Capability::CAP_SYS_ADMIN)?;
             log!(gettext!(executing(cont.exec.as_os_str())));
             let _result = fexecve(
                 expect!(

@@ -4,7 +4,6 @@ use crate::*;
 #[derive(Debug)]
 #[non_exhaustive]
 pub enum Message<'a> {
-    // {mark}
     test,
     creating_container { name: &'a str },
     trying_to_mount_proc,
@@ -21,5 +20,4 @@ pub enum Message<'a> {
     mntns_not_supported,
     caps_insufficient,
     runtime_ok,
-    // {mark}
 }
