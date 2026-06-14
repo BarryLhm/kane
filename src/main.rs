@@ -13,6 +13,8 @@ struct Cli {
     /// Container root
     #[arg(default_value_os_t = PathBuf::from("/"))]
     root: PathBuf,
+    #[arg(long)]
+    dump_container: bool,
     cmdline: Vec<std::ffi::OsString>,
 }
 
@@ -27,11 +29,17 @@ fn main() -> MainResult {
     _caps::drop(None, CapSet::Effective, Capability::CAP_SYS_NICE)?;
 
     let mut cont = Container::new("test".into(), &cli.root)?;
-    let masks = dbg!(container::mount_masks(&PathBuf::from(&cont.root)));
     cont.exec = "/bin/sh".into();
-    cont.seccomp_rules
-        .set("mount", seccomp::ScmpAction::KillProcess)?;
+    container::mount_masks(&PathBuf::from(&cont.root));
+    cont.seccomp.add_rule(
+        seccomp::scmpcall!("mount")?,
+        ScmpAction::Errno(Errno::ENOSYS as i32),
+    );
     cont.env.insert(c"a".into(), c"a".into());
+
+    if cli.dump_container {
+        dbg!(&cont);
+    }
     cont.run()?;
     Ok(())
 }

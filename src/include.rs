@@ -13,8 +13,12 @@ pub use caps::{self as _caps, CapSet, Capability};
 pub use color_print::ceprintln;
 pub use const_str::concat as constr;
 pub use expect_macro::expect;
+pub use libseccomp::{
+    ScmpAction, ScmpArch, ScmpArgCompare, ScmpFilterContext, ScmpSyscall, error::SeccompError,
+};
 pub use macro_pub::macro_pub;
 pub use nix::Error as NixError;
+pub use nix::errno::Errno;
 pub use nix::mount::{MntFlags, MsFlags};
 pub use nix::sys::stat::{Mode, SFlag};
 pub use nix::unistd::AccessFlags;

@@ -16,7 +16,7 @@ pub struct Container {
     pub env: environ::Environ,
     pub caps: caps::Caps,
     pub mounts: mount::Mounts,
-    pub seccomp_rules: seccomp::SeccompRules,
+    pub seccomp: seccomp::SeccompRules,
     pub limits: cgroup::Limits,
     pub cgroup: cgroup::Cgroup,
 }
@@ -39,7 +39,7 @@ impl Container {
             env: environ::Environ::default(),
             caps: caps::Caps::default(),
             mounts: mount::Mounts::default(),
-            seccomp_rules: seccomp::SeccompRules::default(),
+            seccomp: seccomp::SeccompRules::new(ScmpAction::Allow),
             limits: cgroup::Limits::default(),
             cgroup: cgroup::Cgroup::default(),
         })
@@ -102,12 +102,11 @@ impl Container {
             log!("translate! changing root");
             chroot(&cont.root)?;
             _env::set_current_dir("/")?;
-            cont.seccomp_rules.apply()?;
-            assert!(
-                cont.seccomp_rules.is_allowed("execve")?,
-                "who banned execve?"
-            );
-            //_caps::drop(None, CapSet::Permitted, Capability::CAP_SYS_ADMIN)?;
+            dbg!("seccomp");
+            FIXME!("move mount items outside");
+            cont.seccomp.apply()?;
+            FIXME!("capabilities");
+            _caps::drop(None, CapSet::Bounding, Capability::CAP_SYS_ADMIN)?;
             log!(gettext!(executing(cont.exec.as_os_str())));
             let _result = fexecve(
                 expect!(

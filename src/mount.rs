@@ -91,15 +91,20 @@ impl MountEntry {
         self
     }
     pub fn add_mount_flags(mut self, flags: MsFlags) -> Self {
+        assert!(
+            !flags.intersects(MsFlags::MS_REMOUNT | MsFlags::MS_MOVE),
+            "Remounting and moving mounts are not supported.\nfaulty mount entry: {:?}\n",
+            self
+        );
         self.mount_flags.insert(flags);
-        self
-    }
-    pub fn add_unmount_flags(mut self, flags: MntFlags) -> Self {
-        self.unmount_flags.insert(flags);
         self
     }
     pub fn rm_mount_flags(mut self, flags: MsFlags) -> Self {
         self.mount_flags.remove(flags);
+        self
+    }
+    pub fn add_unmount_flags(mut self, flags: MntFlags) -> Self {
+        self.unmount_flags.insert(flags);
         self
     }
     pub fn rm_unmount_flags(mut self, flags: MntFlags) -> Self {
