@@ -15,6 +15,12 @@ enum ScmpPattern {
     ConditionalExact(ScmpSyscall, Vec<ScmpArgCompare>),
 }
 
+impl Default for SeccompRules {
+    fn default() -> Self {
+        Self::new(ScmpAction::Allow)
+    }
+}
+
 impl SeccompRules {
     pub fn new(default_action: ScmpAction) -> Self {
         Self {
@@ -66,17 +72,17 @@ impl SeccompRules {
                 ScmpPattern::Simple(syscall) => ctx.add_rule(*action, *syscall),
                 ScmpPattern::SimpleExact(syscall) => ctx.add_rule_exact(*action, *syscall),
                 ScmpPattern::Conditional(syscall, comparators) => {
-                    ctx.add_rule_conditional(*action, *syscall, &comparators)
+                    ctx.add_rule_conditional(*action, *syscall, comparators)
                 }
                 ScmpPattern::ConditionalExact(syscall, comparators) => {
-                    ctx.add_rule_conditional_exact(*action, *syscall, &comparators)
+                    ctx.add_rule_conditional_exact(*action, *syscall, comparators)
                 }
             }?;
         }
         ctx.load()
     }
     // getters
-    pub fn is_allowed(&self, syscall: ScmpSyscall) {
+    pub fn is_allowed(&self, _syscall: ScmpSyscall) {
         todo!()
     }
 }

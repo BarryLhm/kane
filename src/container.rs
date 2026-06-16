@@ -91,7 +91,7 @@ impl Container {
             )?;
             for mnt in mount_base(&cont.root)
                 .into_iter()
-                .chain(mount_masks(&cont.root).into_iter())
+                .chain(mount_masks(&cont.root))
             {
                 cont.mounts.add(mnt);
             }
@@ -106,7 +106,7 @@ impl Container {
             FIXME!("move mount items outside");
             cont.seccomp.apply()?;
             FIXME!("capabilities");
-            _caps::drop(None, CapSet::Bounding, Capability::CAP_SYS_ADMIN)?;
+            cont.caps.apply()?;
             log!(gettext!(executing(cont.exec.as_os_str())));
             let _result = fexecve(
                 expect!(

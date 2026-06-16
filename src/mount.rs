@@ -139,7 +139,7 @@ impl MountEntry {
     // operations
     pub fn mount(&mut self) -> MountResult {
         assert!(!self.is_mounted(), "Cannot mount twice!\n{:?}\n", self);
-        if self.behavior.contains(Behavior::SKIP_IF_NOTARGET) && self.target.is_dir() == false {
+        if self.behavior.contains(Behavior::SKIP_IF_NOTARGET) && !self.target.is_dir() {
             self.status = MountStatus::Skipped;
             return Ok(());
         }

@@ -7,6 +7,8 @@ use kane::*;
 mod include;
 use include::*;
 
+use nix::errno::Errno;
+
 #[derive(Debug, Parser)]
 #[command(version)]
 struct Cli {
