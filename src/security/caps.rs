@@ -1,25 +1,12 @@
 use crate::*;
 
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub struct Caps {
     to_drop: CapsHashSet,
 }
 
-impl Default for Caps {
-    fn default() -> Self {
-        let mut ret = Self::empty();
-        ret.add_to_drop(Capability::CAP_SYS_ADMIN);
-        ret
-    }
-}
-
 impl Caps {
-    pub fn empty() -> Self {
-        Self {
-            to_drop: CapsHashSet::new(),
-        }
-    }
-    pub fn add_to_drop(&mut self, cap: Capability) {
+    pub(super) fn add_to_drop(&mut self, cap: Capability) {
         self.to_drop.insert(cap);
     }
     pub fn apply(&self) -> MainResult {

@@ -4,9 +4,6 @@ use clap::Parser;
 
 use kane::*;
 
-mod include;
-use include::*;
-
 use nix::errno::Errno;
 
 #[derive(Debug, Parser)]
@@ -20,7 +17,8 @@ struct Cli {
     cmdline: Vec<std::ffi::OsString>,
 }
 
-fn main() -> MainResult {
+fn main() -> StdResult<()> {
+    color_eyre::install()?;
     // unsafe { setlang(Lang::machine) };
     unsafe { setlang(Lang::zh_CN) };
     let cli = Cli::parse();
@@ -32,8 +30,7 @@ fn main() -> MainResult {
 
     let mut cont = Container::new("test".into(), &cli.root)?;
     cont.exec = "/bin/sh".into();
-    container::mount_masks(&PathBuf::from(&cont.root));
-    cont.seccomp.add_rule(
+    cont.security.seccomp.add_rule(
         seccomp::scmpcall!("mount")?,
         ScmpAction::Errno(Errno::ENOSYS as i32),
     );
